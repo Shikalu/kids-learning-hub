@@ -7,13 +7,13 @@
 <title>Kids Learning Hub · 儿童学习知识库</title>
 <style>
 :root {
-  --ink: #1f2937;
-  --muted: #64748b;
-  --paper: #f6f4ef;
+  --ink: #203e36;
+  --muted: #54645a;
+  --paper: #faf7ef;
   --panel: #fffefa;
-  --line: #e5e1d8;
+  --line: #d9d5c5;
   --blue: #245b86;
-  --gold: #98733b;
+  --gold: #8f4929;
   --green: #26734d;
 }
 * { box-sizing: border-box; }
@@ -26,8 +26,9 @@ body {
 }
 a { color: inherit; }
 .site-header {
-  padding: 36px 24px 28px;
-  background: var(--panel);
+  padding: clamp(28px, 4vw, 54px) 24px 32px;
+  border-top: 5px solid var(--ink);
+  background: #f1f1e4;
   border-bottom: 1px solid var(--line);
 }
 .header-inner, main, footer { width: min(1160px, 100%); margin: 0 auto; }
@@ -37,9 +38,10 @@ a { color: inherit; }
   font-weight: 700;
   letter-spacing: .12em;
 }
+h1, h2, h3 { font-family: "Songti SC", "STSong", "Noto Serif CJK SC", SimSun, serif; }
 h1 {
   margin: 7px 0 10px;
-  font-size: clamp(28px, 4vw, 40px);
+  font-size: clamp(32px, 4.6vw, 54px);
   line-height: 1.25;
   letter-spacing: -.02em;
 }
@@ -47,7 +49,7 @@ h1 {
   max-width: 860px;
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.8;
 }
 .stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 17px; }
@@ -65,16 +67,18 @@ main { padding: 30px 24px 48px; }
   align-items: end;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--ink);
 }
-.section-head h2 { margin: 4px 0 0; font-size: 20px; line-height: 1.4; }
+.section-head h2 { margin: 4px 0 0; font-size: clamp(21px, 2vw, 26px); line-height: 1.4; }
 .small { color: var(--muted); font-size: 12px; white-space: nowrap; }
 .topics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .topic {
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--panel);
   transition: border-color .15s, box-shadow .15s, transform .15s;
 }
@@ -84,7 +88,7 @@ a.topic:hover {
   box-shadow: 0 5px 18px #0000000a;
   transform: translateY(-2px);
 }
-a.topic:focus-visible { outline: 3px solid #245b8644; outline-offset: 4px; }
+a.topic:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
 .cover {
   position: relative;
   aspect-ratio: 16 / 9;
@@ -97,7 +101,7 @@ a.topic:focus-visible { outline: 3px solid #245b8644; outline-offset: 4px; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: saturate(.78);
+  filter: saturate(.96);
   transition: transform .25s, filter .25s;
 }
 a.topic:hover .cover img { transform: scale(1.015); filter: saturate(.95); }
@@ -110,22 +114,22 @@ a.topic:hover .cover img { transform: scale(1.015); filter: saturate(.95); }
   border-radius: 999px;
   background: #fffef0e8;
   color: #5c5141;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   backdrop-filter: blur(8px);
 }
-.badge.online { color: var(--green); }
-.card-body { padding: 17px 18px 18px; }
-.topic-number { color: var(--gold); font-size: 11px; font-weight: 800; letter-spacing: .1em; }
+.badge.online { color: #fff; background: var(--green); }
+.card-body { padding: 20px 22px 22px; }
+.topic-number { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: .1em; }
 .title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.title-row h3 { margin: 7px 0 6px; font-size: 20px; line-height: 1.4; }
+.title-row h3 { margin: 7px 0 6px; font-size: clamp(21px, 2vw, 26px); line-height: 1.4; }
 .arrow { color: var(--blue); font-size: 20px; }
-.description { min-height: 24px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.description { min-height: 24px; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.7; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 13px; }
-.tag { padding: 3px 8px; font-size: 11px; }
+.tag { padding: 3px 8px; font-size: 12px; }
 .status { margin-top: 15px; color: var(--muted); font-size: 12px; }
 .status.enter { color: var(--blue); font-weight: 700; }
-footer { padding: 0 24px 28px; color: var(--muted); font-size: 11px; }
+footer { padding: 0 24px 28px; color: var(--muted); font-size: 12px; }
 @media (max-width: 700px) {
   .site-header { padding: 26px 18px 22px; }
   main { padding: 24px 14px 36px; }
@@ -165,7 +169,7 @@ footer { padding: 0 24px 28px; color: var(--muted); font-size: 11px; }
     <span class="small">1 个已上线 · 3 个筹备中</span>
   </div>
   <section class="topics" aria-label="学习专题">
-    <a class="topic" href="./xiyouji/">
+    <a class="topic" href="./xiyouji/index.html">
       <div class="cover">
         <img src="./assets/home/xiyouji.jpg" width="1200" height="593" alt="颐和园长廊中的《西游记》唐僧师徒人物彩绘" fetchpriority="high" />
         <span class="badge online">已上线</span>
