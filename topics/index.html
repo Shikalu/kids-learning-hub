@@ -8,224 +8,330 @@
 <style>
 :root {
   --ink: #203e36;
-  --muted: #54645a;
+  --muted: #4f5f55;
   --paper: #faf7ef;
   --panel: #fffefa;
   --line: #d9d5c5;
-  --blue: #245b86;
-  --gold: #8f4929;
-  --green: #26734d;
+  --xiyouji: #9a3b24;
+  --xiyouji-tint: #f6e9e2;
+  --math: #245b86;
+  --math-tint: #e7eff6;
+  --english: #26734d;
+  --english-tint: #e6f1ea;
+  --history: #8a5a12;
+  --history-tint: #f4ebdb;
+  --title-font: "Kaiti SC", "STKaiti", KaiTi, "楷体", "Songti SC", "STSong", "Noto Serif CJK SC", SimSun, serif;
 }
 * { box-sizing: border-box; }
 body {
   margin: 0;
   min-height: 100vh;
   font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 17px;
+  line-height: 1.7;
   color: var(--ink);
   background: var(--paper);
 }
 a { color: inherit; }
+h1, h2, h3 { font-family: var(--title-font); font-synthesis-weight: none; }
+.header-inner, main, .site-footer { width: min(1120px, 100%); margin: 0 auto; }
+
+/* 页头：站名、一句话说明和三步学习法 */
 .site-header {
-  padding: clamp(28px, 4vw, 54px) 24px 32px;
+  padding: clamp(30px, 5vw, 56px) 24px clamp(26px, 4vw, 40px);
   border-top: 5px solid var(--ink);
-  background: #f1f1e4;
   border-bottom: 1px solid var(--line);
+  background: #f1f1e4;
 }
-.header-inner, main, footer { width: min(1160px, 100%); margin: 0 auto; }
-.kicker {
-  color: var(--gold);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .12em;
-}
-h1, h2, h3 { font-family: "Songti SC", "STSong", "Noto Serif CJK SC", SimSun, serif; }
-h1 {
-  margin: 7px 0 10px;
-  font-size: clamp(32px, 4.6vw, 54px);
-  line-height: 1.25;
-  letter-spacing: -.02em;
-}
-.subtitle {
-  max-width: 860px;
-  margin: 0;
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1.8;
-}
-.stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 17px; }
-.stat, .tag {
-  border: 1px solid #e5dece;
-  border-radius: 999px;
-  background: #f2eee5;
-  color: #5c5141;
-  font-size: 12px;
-}
-.stat { padding: 5px 10px; }
-main { padding: 30px 24px 48px; }
-.section-head {
+h1 { margin: 0 0 8px; font-size: clamp(36px, 5vw, 56px); line-height: 1.25; }
+.subtitle { max-width: 760px; margin: 0; color: var(--muted); font-size: 18px; }
+.steps {
   display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
-  padding-bottom: 12px;
-  border-bottom: 2px solid var(--ink);
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
 }
-.section-head h2 { margin: 4px 0 0; font-size: clamp(21px, 2vw, 26px); line-height: 1.4; }
-.small { color: var(--muted); font-size: 12px; white-space: nowrap; }
-.topics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.topic {
-  min-width: 0;
-  overflow: hidden;
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 16px 7px 8px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 999px;
   background: var(--panel);
+  font-size: 16px;
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fffefa;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+main { padding: 34px 24px 16px; }
+.section { margin-bottom: 40px; }
+.section-head { margin-bottom: 16px; }
+.section-head h2 { margin: 0; font-size: clamp(24px, 2.6vw, 30px); line-height: 1.4; }
+.section-head p { margin: 2px 0 0; color: var(--muted); font-size: 16px; }
+
+.topic-label {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+}
+.question {
+  margin: 10px 0 6px;
+  padding-left: 12px;
+  border-left: 4px solid var(--accent);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.description { margin: 0; color: var(--muted); }
+
+/* 已上线专题：大卡片，整张可点 */
+.feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  overflow: hidden;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  text-decoration: none;
   transition: border-color .15s, box-shadow .15s, transform .15s;
 }
-a.topic { display: block; text-decoration: none; }
-a.topic:hover {
-  border-color: #c8b68e;
-  box-shadow: 0 5px 18px #0000000a;
-  transform: translateY(-2px);
+.feature:hover {
+  border-color: var(--accent);
+  box-shadow: 0 10px 26px #203e361a;
+  transform: translateY(-3px);
 }
-a.topic:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
-.cover {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-bottom: 1px solid var(--line);
-  background: #e9e5db;
-}
-.cover img {
+.feature:focus-visible { outline: 4px solid var(--accent); outline-offset: 4px; }
+.feature-cover { min-height: 280px; background: #e9e5db; }
+.feature-cover img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: saturate(.96);
-  transition: transform .25s, filter .25s;
+  transition: transform .3s;
 }
-a.topic:hover .cover img { transform: scale(1.015); filter: saturate(.95); }
-.badge {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  padding: 4px 9px;
-  border: 1px solid #ffffffaa;
+.feature:hover .feature-cover img { transform: scale(1.03); }
+.feature-body { display: flex; flex-direction: column; padding: 26px 28px 28px; }
+.feature-body h3 { margin: 12px 0 0; font-size: clamp(28px, 3vw, 36px); line-height: 1.3; }
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 15px;
+}
+.facts li:not(:last-child)::after { content: "·"; margin: 0 9px; }
+.cta {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 10px 22px;
   border-radius: 999px;
-  background: #fffef0e8;
-  color: #5c5141;
-  font-size: 12px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 17px;
   font-weight: 700;
-  backdrop-filter: blur(8px);
 }
-.badge.online { color: #fff; background: var(--green); }
-.card-body { padding: 20px 22px 22px; }
-.topic-number { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: .1em; }
-.title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.title-row h3 { margin: 7px 0 6px; font-size: clamp(21px, 2vw, 26px); line-height: 1.4; }
-.arrow { color: var(--blue); font-size: 20px; }
-.description { min-height: 24px; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.7; }
-.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 13px; }
-.tag { padding: 3px 8px; font-size: 12px; }
-.status { margin-top: 15px; color: var(--muted); font-size: 12px; }
-.status.enter { color: var(--blue); font-weight: 700; }
-footer { padding: 0 24px 28px; color: var(--muted); font-size: 12px; }
-@media (max-width: 700px) {
-  .site-header { padding: 26px 18px 22px; }
-  main { padding: 24px 14px 36px; }
-  .topics { grid-template-columns: 1fr; gap: 18px; }
-  .section-head { align-items: start; }
-  .section-head .small { padding-top: 4px; white-space: normal; text-align: right; }
-  .card-body { padding: 15px 16px 17px; }
-  .description { min-height: 0; }
-  footer { padding: 0 16px 24px; }
+.facts + .cta { margin-top: 22px; }
+
+/* 筹备中专题：小卡片，不可点 */
+.upcoming {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.soon {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 20px 18px;
+  border: 1px dashed #c9c3ae;
+  border-radius: 16px;
+  background: #fbf9f3;
+}
+.soon-top { display: flex; align-items: center; gap: 14px; }
+.soon-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  background: var(--tint);
+  color: var(--accent);
+}
+.soon h3 { margin: 0; font-size: 24px; line-height: 1.3; }
+.soon .question { font-size: 18px; }
+.soon .description { font-size: 16px; }
+.soon-status { margin-top: 12px; color: var(--muted); font-size: 14px; }
+
+.t-xiyouji { --accent: var(--xiyouji); --tint: var(--xiyouji-tint); }
+.t-math { --accent: var(--math); --tint: var(--math-tint); }
+.t-english { --accent: var(--english); --tint: var(--english-tint); }
+.t-history { --accent: var(--history); --tint: var(--history-tint); }
+
+/* 页脚：给家长的使用说明 */
+.site-footer { padding: 0 24px 32px; color: var(--muted); }
+.parents {
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #f1f1e4;
+}
+.parents h2 { margin: 0 0 4px; color: var(--ink); font-size: 22px; }
+.parents p { margin: 0; font-size: 16px; }
+.parents p + p { margin-top: 6px; }
+.credit { margin: 18px 0 0; font-size: 14px; }
+.credit a:focus-visible { outline: 3px solid var(--xiyouji); outline-offset: 2px; }
+.brand { margin: 6px 0 0; font-size: 14px; }
+
+@media (max-width: 900px) {
+  .upcoming { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .feature { grid-template-columns: 1fr; }
+  .feature-cover { min-height: 0; aspect-ratio: 16 / 9; }
+  .feature-body { padding: 20px 20px 22px; }
+}
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  .site-header { padding: 26px 16px 24px; }
+  .subtitle { font-size: 17px; }
+  .steps li { font-size: 15px; }
+  main { padding: 26px 14px 8px; }
+  .section { margin-bottom: 32px; }
+  .question { font-size: 19px; }
+  .soon { padding: 16px; }
+  .site-footer { padding: 0 14px 26px; }
+  .parents { padding: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .topic, .cover img { transition: none; }
-  a.topic:hover, a.topic:hover .cover img { transform: none; }
+  .feature, .feature-cover img { transition: none; }
+  .feature:hover, .feature:hover .feature-cover img { transform: none; }
 }
 </style>
 </head>
 <body>
 <header class="site-header">
   <div class="header-inner">
-    <div class="kicker">KIDS LEARNING HUB · EXPLORE &amp; DISCOVER</div>
     <h1>儿童学习知识库</h1>
-    <p class="subtitle">从孩子可能提出的问题出发，用简短的解释、熟悉的例子和互动图解，一起理解经典阅读、数学、英语与历史地理。每个专题都是一次阅读、观察和发现的过程。</p>
-    <div class="stats" aria-label="平台特点">
-      <span class="stat">跨学科专题</span>
-      <span class="stat">图文并茂</span>
-      <span class="stat">互动探索</span>
-      <span class="stat">适合亲子共读</span>
-    </div>
+    <p class="subtitle">每个专题都从一个问题开始。读到哪里有疑问，就来这里找一找答案。</p>
+    <ol class="steps" aria-label="怎么学">
+      <li>读问题，先猜一猜</li>
+      <li>看图、读故事，找答案</li>
+      <li>用自己的话讲给家人听</li>
+    </ol>
   </div>
 </header>
 <main>
-  <div class="section-head">
-    <div>
-      <div class="kicker">LEARNING TOPICS</div>
-      <h2>选择一个感兴趣的专题</h2>
+  <section class="section" aria-labelledby="now-title">
+    <div class="section-head">
+      <h2 id="now-title">现在可以探索</h2>
     </div>
-    <span class="small">1 个已上线 · 3 个筹备中</span>
-  </div>
-  <section class="topics" aria-label="学习专题">
-    <a class="topic" href="./xiyouji/index.html">
-      <div class="cover">
-        <img src="./assets/home/xiyouji.jpg" width="1200" height="593" alt="颐和园长廊中的《西游记》唐僧师徒人物彩绘" fetchpriority="high" />
-        <span class="badge online">已上线</span>
+    <a class="feature t-xiyouji" href="./xiyouji/index.html">
+      <div class="feature-cover">
+        <img src="./assets/home/xiyouji.jpg" width="1200" height="750" alt="新疆吐鲁番的火焰山：刻着“火焰山”三个字的石碑立在戈壁上，后面是红褐色条纹的山体" fetchpriority="high" />
       </div>
-      <div class="card-body">
-        <span class="topic-number">专题 01 · CLASSIC NOVEL</span>
-        <div class="title-row"><h3>西游记探索</h3><span class="arrow" aria-hidden="true">↗</span></div>
-        <p class="description">沿着取经故事查看历史路线、地理位置和妖怪故事。</p>
-        <div class="tags"><span class="tag">经典阅读</span><span class="tag">互动地图</span><span class="tag">44 组故事地点</span></div>
-        <div class="status enter">打开专题 <span aria-hidden="true">→</span></div>
+      <div class="feature-body">
+        <span class="topic-label">经典阅读</span>
+        <h3>西游记探索</h3>
+        <p class="question">火焰山真的存在吗？</p>
+        <p class="description">跟着唐僧师徒一路向西，在地图上找到故事里的地方、它们今天在哪里，还有路上遇到的妖怪。</p>
+        <ul class="facts">
+          <li>互动地图</li>
+          <li>44 组故事地点</li>
+          <li>小说与史实对照</li>
+        </ul>
+        <span class="cta">开始探索 <span aria-hidden="true">→</span></span>
       </div>
     </a>
+  </section>
 
-    <article class="topic">
-      <div class="cover">
-        <img src="./assets/home/math.jpg" width="1000" height="650" alt="写在纸上的数学公式" loading="lazy" />
-        <span class="badge">筹备中</span>
-      </div>
-      <div class="card-body">
-        <span class="topic-number">专题 02 · MATHEMATICS</span>
-        <div class="title-row"><h3>数学探索</h3></div>
+  <section class="section" aria-labelledby="soon-title">
+    <div class="section-head">
+      <h2 id="soon-title">快要来了</h2>
+      <p>这些专题还在准备，暂时不能打开。</p>
+    </div>
+    <ul class="upcoming">
+      <li class="soon t-math">
+        <div class="soon-top">
+          <div class="soon-icon" aria-hidden="true">
+            <svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M24 24V7a17 17 0 0 1 17 17Z" fill="currentColor" fill-opacity=".4" />
+              <circle cx="24" cy="24" r="17" />
+              <path d="M24 7v34M7 24h34" />
+            </svg>
+          </div>
+          <h3>数学探索</h3>
+        </div>
+        <p class="question">分蛋糕时，怎样才算分得一样多？</p>
         <p class="description">从生活问题出发，练习数学思维、计算与几何。</p>
-        <div class="tags"><span class="tag">数学思维</span><span class="tag">计算</span><span class="tag">几何</span></div>
-        <div class="status">内容正在准备，即将上线</div>
-      </div>
-    </article>
+        <div class="soon-status">筹备中</div>
+      </li>
 
-    <article class="topic">
-      <div class="cover">
-        <img src="./assets/home/english.jpg" width="1000" height="650" alt="灯光下排列着书籍的阅读空间" loading="lazy" />
-        <span class="badge">筹备中</span>
-      </div>
-      <div class="card-body">
-        <span class="topic-number">专题 03 · ENGLISH READING</span>
-        <div class="title-row"><h3>英语阅读</h3></div>
+      <li class="soon t-english">
+        <div class="soon-top">
+          <div class="soon-icon" aria-hidden="true">
+            <svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M9 8h30a5 5 0 0 1 5 5v15a5 5 0 0 1-5 5H21l-9 8v-8H9a5 5 0 0 1-5-5V13a5 5 0 0 1 5-5Z" />
+              <text x="24" y="25.5" fill="currentColor" stroke="none" font-family="system-ui, sans-serif" font-size="12" font-weight="800" text-anchor="middle">ABC</text>
+            </svg>
+          </div>
+          <h3>英语阅读</h3>
+        </div>
+        <p class="question">怎样用英语讲一个小故事？</p>
         <p class="description">通过分级故事积累词汇，练习复述与表达。</p>
-        <div class="tags"><span class="tag">分级阅读</span><span class="tag">故事复述</span><span class="tag">词汇</span></div>
-        <div class="status">内容正在准备，即将上线</div>
-      </div>
-    </article>
+        <div class="soon-status">筹备中</div>
+      </li>
 
-    <article class="topic">
-      <div class="cover">
-        <img src="./assets/home/history.jpg" width="1000" height="650" alt="秋日山岭间蜿蜒的长城" loading="lazy" />
-        <span class="badge">筹备中</span>
-      </div>
-      <div class="card-body">
-        <span class="topic-number">专题 04 · HISTORY &amp; GEOGRAPHY</span>
-        <div class="title-row"><h3>历史与地理</h3></div>
+      <li class="soon t-history">
+        <div class="soon-top">
+          <div class="soon-icon" aria-hidden="true">
+            <svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <circle cx="37" cy="10" r="4" />
+              <path d="M3 34 15 17l8 10 7-9 15 16" />
+              <path d="M6 43c7-5 13 1 20-3s12-2 17-1" stroke-dasharray="3 4" />
+            </svg>
+          </div>
+          <h3>历史与地理</h3>
+        </div>
+        <p class="question">丝绸之路上运的只有丝绸吗？</p>
         <p class="description">从敦煌和丝绸之路出发，理解中国历史与地理。</p>
-        <div class="tags"><span class="tag">敦煌</span><span class="tag">丝绸之路</span><span class="tag">中国历史</span></div>
-        <div class="status">内容正在准备，即将上线</div>
-      </div>
-    </article>
+        <div class="soon-status">筹备中</div>
+      </li>
+    </ul>
   </section>
 </main>
-<footer>Kids Learning Hub · 在阅读与探索中发现问题、理解世界</footer>
+<footer class="site-footer">
+  <section class="parents" aria-labelledby="parents-title">
+    <h2 id="parents-title">给家长</h2>
+    <p>专题适合亲子共读。可以先让孩子读问题、说说自己的猜想，再一起看图和读解释，最后请孩子用自己的话讲一遍。</p>
+    <p>专题会区分原著情节、历史事实和地理推定。遇到说法不一的地方，页面会写明依据，也可以和孩子一起讨论。</p>
+  </section>
+  <p class="credit">西游记封面：新疆吐鲁番火焰山，摄影 Hiroki Ogawa，来自 <a href="https://commons.wikimedia.org/wiki/File:Huoyanshan_Turpan_Xinjiang_China_%E6%96%B0%E7%96%86_%E5%90%90%E9%AD%AF%E7%95%AA_%E7%81%AB%E7%84%B0%E5%B1%B1_-_panoramio_(2).jpg">Wikimedia Commons</a>，按 <a href="https://creativecommons.org/licenses/by/3.0/deed.zh-hans">CC BY 3.0</a> 授权，已缩小尺寸。</p>
+  <p class="brand">Kids Learning Hub · 在阅读与探索中发现问题、理解世界</p>
+</footer>
 </body>
 </html>
