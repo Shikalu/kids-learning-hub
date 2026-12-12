@@ -7,19 +7,19 @@ Kids Learning Hub 用来整理孩子在阅读、观察和日常学习中遇到�
 ## 在线访问
 
 - 站点首页：[https://kids-learning-hub-abq.pages.dev/](https://kids-learning-hub-abq.pages.dev/)
-- 《西游记》西行路线与妖怪地图：[https://kids-learning-hub-abq.pages.dev/xiyouji/](https://kids-learning-hub-abq.pages.dev/xiyouji/)
+- 《西游记》故事地点与西行地图：[https://kids-learning-hub-abq.pages.dev/xiyouji/](https://kids-learning-hub-abq.pages.dev/xiyouji/)
 
 ## 学习专题
 
 | 专题 | 可以学到什么 | 线上路径 |
 | --- | --- | --- |
-| [《西游记》西行路线与妖怪地图](docs/xiyouji.md) | 按回目串联取经故事，通过地图比较小说地点、现代地理参照和玄奘史实路线。 | `/xiyouji/` |
+| [《西游记》故事地点与西行地图](docs/xiyouji.md) | 按回目查看故事地点，通过现代地理参照、文学示意点和玄奘史实路线对照，理解小说地点与现实地理的区别。 | `/xiyouji/` |
 
 站点首页为 [topics/index.html](topics/index.html)，提供专题导航。专题页面和资源放在 [topics/](topics/)，每个专题的目录名就是它的访问路径。例如 [topics/xiyouji/](topics/xiyouji/) 对应 `/xiyouji/`。专题设计文档放在 [docs/](docs/)，首页设计与素材来源见[首页设计](docs/homepage.md)。
 
 ## 本地预览
 
-直接用浏览器打开 [topics/index.html](topics/index.html)，点击“西游记探索”即可进入专题。地势底图、中文地名、地点搜索和路线图层都支持离线使用。
+直接用浏览器打开 [topics/index.html](topics/index.html)，点击“西游记探索”即可进入专题。地势底图、中文地名、地点搜索和图层开关都支持离线使用。
 
 要核对线上访问路径，在项目根目录启动静态文件服务。
 
