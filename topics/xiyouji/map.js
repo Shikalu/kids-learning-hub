@@ -1,9 +1,9 @@
 (() => {
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function levelLabel(l){return l==='A'?'现实原型较明确':l==='B'?'地理推定':'文学示意';}
+function levelLabel(l){return l==='A'?'现实原型较明确':l==='B'?'地理推定':l==='B/C'?'推定与文学示意':'文学示意';}
 function popup(p){
- const monsterHtml=p.demons.length?`<div class="pop-monsters"><div class="pop-label">该地点妖怪／精怪</div>${p.demons.map(d=>`<div class="monster"><b>${esc(d.name)}</b> <span style="color:#6b7280">${esc(d.alias||'')}</span><small>${esc(d.kind)} · ${esc(d.detail)}</small></div>`).join('')}</div>`:'<div class="pop-monsters"><span style="font-size:12px;color:#64748b">此处无独立妖怪主线，或原著未明确记载妖怪。</span></div>';
- return `<div class="pop-title">${esc(p.name)}</div><div class="pop-sub">${esc(p.ch)} · 定位 ${p.level}（${levelLabel(p.level)}）</div><div class="pop-row"><span class="pop-label">小说／古称：</span>${esc(p.old)}</div><div class="pop-row"><span class="pop-label">现代地名：</span>${esc(p.now)}</div><div class="pop-row">${esc(p.note)}</div>${monsterHtml}`;
+ const monsterHtml=p.demons.length?`<div class="pop-monsters"><div class="pop-label">该地点妖怪／精怪</div>${p.demons.map(d=>`<div class="monster"><b>${esc(d.name)}</b> <span style="color:#6b7280">${esc(d.alias||'')}</span><small>${esc(d.kind)} · ${esc(d.detail)}</small></div>`).join('')}</div>`:'<div class="pop-monsters"><span class="pop-muted">此处无独立妖怪主线，或原著未明确记载妖怪。</span></div>';
+ return `<div class="pop-title">${esc(p.name)}</div><div class="pop-sub">${esc(p.ch)} · 定位 ${p.level}（${levelLabel(p.level)}）</div><div class="pop-row"><span class="pop-label">故事中的名称：</span>${esc(p.old)}</div><div class="pop-row"><span class="pop-label">现代参照：</span>${esc(p.now)}</div><div class="pop-row">${esc(p.note)}</div>${monsterHtml}`;
 }
 
 const list=document.getElementById('places');
@@ -13,11 +13,13 @@ function renderList(query=''){
   const hay=[p.name,p.old,p.now,p.ch,p.note,...p.demons.flatMap(d=>[d.name,d.alias,d.kind,d.detail])].join(' ').toLowerCase();
   if(query && !hay.includes(query.toLowerCase())) return;
   shown++;
-  const el=document.createElement('div');el.className='place';el.dataset.id=p.id;
+  const el=document.createElement('div');el.className='place';el.dataset.id=p.id;el.setAttribute('role','button');el.tabIndex=0;
   const demonNames=p.demons.map(d=>d.name).join('、');
   const tags=`<span class="tag ${p.level==='A'?'high':p.level==='B'?'mid':'low'}">${p.level} · ${levelLabel(p.level)}</span>${p.demons.length?`<span class="tag">${p.demons.length}类标注</span>`:''}`;
   el.innerHTML=`<div class="place-top"><div class="place-name">${i+1}. ${esc(p.name)}</div><div class="place-chapter">${esc(p.ch)}</div></div><div class="place-now">${esc(p.now)}</div><div>${tags}</div>${demonNames?`<div class="monster-line">${esc(demonNames)}</div>`:''}`;
-  el.addEventListener('click',()=>{document.querySelectorAll('.place.selected').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');showPlace(p);});
+  const selectPlace = () => { document.querySelectorAll('.place.selected').forEach(x=>x.classList.remove('selected')); el.classList.add('selected'); showPlace(p); };
+  el.addEventListener('click',selectPlace);
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectPlace();}});
   list.appendChild(el);
  });
  document.getElementById('count').textContent=`显示 ${shown} / ${places.length} 组地点`;
@@ -49,7 +51,7 @@ function showPlace(place) {
   }
 }
 
-// An equirectangular regional map; the longitude scale uses the mid-route latitude.
+// An equirectangular regional map; the longitude scale uses the middle latitude.
 const locations = [...places.map(p => [p.lat, p.lon]), ...historicalRoute];
 const latitudes = locations.map(point => point[0]);
 const longitudes = locations.map(point => point[1]);
@@ -77,19 +79,19 @@ function drawTrack(group, points, stroke) {
 }
 
 function drawPoint(group, lat, lon, label, color, radius, click) {
-  const node = svg(group, 'circle', { cx: x(lon), cy: y(lat), r: radius, 'data-radius': radius, fill: color, stroke: '#fff', 'stroke-width': 1.4 });
+  const node = svg(group, 'circle', { cx: x(lon), cy: y(lat), r: radius, 'data-radius': radius, fill: color, stroke: '#fff', 'stroke-width': 1.4, tabindex: 0, role: 'button', 'aria-label': label });
   svg(node, 'title', {}, label);
   node.addEventListener('click', click);
+  node.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); click(); } });
 }
 
 function setupPreview() {
-  // Bounds refer to pixel edges of the plate carrée raster, not to the route.
+  // Bounds refer to pixel edges of the plate carrée raster, not to the points.
   svg(drawing, 'image', {
     href: './westward-terrain.jpg', preserveAspectRatio: 'none',
     x: x(54), y: y(54), width: x(121.5) - x(54), height: y(16.2) - y(54)
   });
   for (const key of Object.keys(controls)) previewLayers[key] = svg(drawing, 'g', {});
-  drawTrack(previewLayers.showRoute, places.map(p => [p.lat, p.lon]), '#245b86');
   for (const place of places) {
     drawPoint(previewLayers.showRoute, place.lat, place.lon, place.name, '#245b86', 5, () => showPlace(place));
     if (place.demons.length) {
@@ -269,7 +271,6 @@ async function loadOnline() {
     L.control.layers(basemaps, null, { collapsed: true, position: 'topright' }).addTo(map);
 
     const layers = { showRoute: L.layerGroup(), showDemons: L.layerGroup(), showHistory: L.layerGroup() };
-    L.polyline(coords, { color:'#245b86', weight:3, opacity:.72, dashArray:'7 8' }).addTo(layers.showRoute);
     for (const place of places) {
       const pos = [place.lat, place.lon];
       L.circleMarker(pos, { radius:5.5, color:'#245b86', weight:1.5, fillColor:'#eaf2f8', fillOpacity:.95 })
@@ -303,7 +304,7 @@ async function loadOnline() {
       switchBase.onclick = () => {
         preview.hidden = !preview.hidden;
         document.getElementById('map').setAttribute('aria-hidden', String(!preview.hidden));
-        switchBase.textContent = preview.hidden ? '回到地势图' : '看在线街道图';
+        switchBase.textContent = preview.hidden ? '回到现代参照图' : '看在线街道图';
         if (preview.hidden) map.invalidateSize();
         if (selectedPlace) showPlace(selectedPlace);
       };
