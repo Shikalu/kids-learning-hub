@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>汽车为什么会跑？ · 小小工程师</title>
+<link rel="stylesheet" href="style.css">
+<header><a href="../index.html">← 儿童学习知识库</a><b>小小工程师　/　机械与电路</b></header>
+<main>
+<h1>汽车为什么会跑？</h1>
+<p>接通电路，电机就会转。齿轮把转动传给车轴，车轮推着地面，地面也推着小车向前走。</p>
+<nav aria-label="学习章节"></nav>
+<dialog id="viewer" aria-label="全屏实验台">
+<div class="viewerbar">
+<select id="chapters" aria-label="切换实验"></select>
+<button id="clean" aria-pressed="false">只看图</button>
+<button id="notes" aria-expanded="false" aria-controls="reading">看讲解</button>
+<button id="exit">退出全屏</button>
+</div>
+</dialog>
+<div class="layout" id="lab">
+<section aria-label="互动实验台">
+<div id="stage">
+<div id="model" tabindex="0" role="img" aria-label="三维小车，点击进入全屏，拖动或按方向键转动视角，零件也可从右侧或下方选择"></div>
+<div id="tools"><button id="view">斜看</button><button id="side">侧看</button><button id="topView">俯看</button><button id="bottom">仰看</button><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button></div>
+<small id="motion" hidden></small>
+<div id="diagram" hidden></div>
+<div id="labels" hidden></div>
+<button id="expand" aria-haspopup="dialog"><span aria-hidden="true">⛶</span> 全屏看图</button>
+<div id="hint">拖动转一转 · 点零件看说明</div>
+</div>
+<div id="caption" hidden></div>
+<div id="controls"></div>
+</section>
+<aside id="reading"><div id="lesson"></div><button id="next"></button></aside>
+</div>
+<footer>教学示意模型 · 尺寸和齿数为示例，实物结构与装配顺序以套件说明为准。请和大人一起操作，收好小零件。<br>三维绘制使用 <a href="vendor/THREE-LICENSE.txt">Three.js · MIT</a></footer>
+</main>
+<script src="vendor/three.min.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</html>

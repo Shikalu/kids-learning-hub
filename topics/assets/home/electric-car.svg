@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600">
+<defs>
+<pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2" fill="#b8c9bb"/></pattern>
+<g id="wheel" stroke="#203e36" stroke-width="6">
+<circle r="72" fill="#273942"/><circle r="60" fill="none" stroke="#516267" stroke-width="12" stroke-dasharray="6 7"/>
+<circle r="47" fill="#fff1cb"/><circle r="23" fill="#e86230"/><circle r="9" fill="#e2e8db"/>
+</g>
+<g id="gear" fill="#eba631" stroke="#203e36" stroke-width="5">
+<circle r="42"/><circle r="42" fill="none" stroke="#eba631" stroke-width="17" stroke-dasharray="11 11"/>
+<circle r="28" fill="#ffda79"/><circle r="10" fill="#fbf7e7"/>
+</g>
+</defs>
+<rect width="960" height="600" fill="#e9efdf"/><rect width="960" height="600" fill="url(#dots)"/>
+<g fill="none" stroke="#567568" stroke-width="3" stroke-dasharray="10 9"><path d="M268 240V495M691 240V495M182 238V389M780 238V389"/></g>
+<g stroke="#203e36" stroke-width="7" stroke-linejoin="round">
+<path d="M152 238V151L309 144 387 83H545L638 148 778 173Q810 178 810 238Z" fill="#e75b2d"/>
+<path d="M338 147L400 100H445V147ZM469 100H539L605 147H469Z" fill="#31616a"/>
+<path d="M176 150V118M134 117H209" fill="none" stroke-width="13"/>
+<path d="M155 208H805" stroke="#ffe6b3" stroke-width="13"/>
+<rect x="766" y="180" width="44" height="27" rx="8" fill="#ffdd87"/>
+<rect x="166" y="378" width="629" height="27" rx="8" fill="#588f7a"/>
+<path d="M355 327Q379 270 461 324M556 320Q599 261 664 342" stroke="#bb4532" fill="none"/>
+<rect x="413" y="300" width="164" height="60" rx="9" fill="#286653"/><path d="M533 303V357" stroke="#eeb542" stroke-width="39"/>
+<rect x="638" y="333" width="71" height="28" fill="#365056"/><path d="M654 314L694 324" stroke="#d9512b" stroke-width="16"/>
+</g>
+<use href="#gear" x="269" y="325"/><use href="#gear" transform="translate(343 322) scale(.58)"/>
+<use href="#wheel" x="268" y="469"/><use href="#wheel" x="691" y="469"/>
+<path d="M360 473H597M377 459L360 473L377 487M580 459L597 473L580 487" fill="none" stroke="#527567" stroke-width="5"/>
+</svg>

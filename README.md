@@ -8,12 +8,14 @@ Kids Learning Hub 用来整理孩子在阅读、观察和日常学习中遇到�
 
 - 站点首页：[https://kids-learning-hub-abq.pages.dev/](https://kids-learning-hub-abq.pages.dev/)
 - 《西游记》故事地点与西行地图：[https://kids-learning-hub-abq.pages.dev/xiyouji/](https://kids-learning-hub-abq.pages.dev/xiyouji/)
+- 小小工程师 · 汽车为什么会跑？（发布后）：[电动小车](https://kids-learning-hub-abq.pages.dev/electric-car/)
 
 ## 学习专题
 
 | 专题 | 可以学到什么 | 线上路径 |
 | --- | --- | --- |
 | [《西游记》故事地点与西行地图](docs/xiyouji.md) | 按回目查看故事地点，通过现代地理参照、文学示意点和玄奘史实路线对照，理解小说地点与现实地理的区别。 | `/xiyouji/` |
+| [小小工程师 · 汽车为什么会跑？](docs/electric-car.md) | 手拨齿轮、连接电路、拆开电机，观察转动如何传给车轮。 | `/electric-car/` |
 
 站点首页为 [topics/index.html](topics/index.html)，提供专题导航。专题页面和资源放在 [topics/](topics/)，每个专题的目录名就是它的访问路径。例如 [topics/xiyouji/](topics/xiyouji/) 对应 `/xiyouji/`。专题设计文档放在 [docs/](docs/)，首页设计与素材来源见[首页设计](docs/homepage.md)。
 
@@ -28,6 +30,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory topics
 ```
 
 在浏览器打开 [http://127.0.0.1:8000/xiyouji/](http://127.0.0.1:8000/xiyouji/)。默认显示本地地势图。在线街道图加载就绪后，可手动切换。
+
+也可打开 [小车专题](http://127.0.0.1:8000/electric-car/) 或直接打开 [本地入口](topics/electric-car/index.html)，无需网络。三维视图需要浏览器支持 WebGL。
 
 ## 部署与维护
 
