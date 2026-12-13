@@ -602,7 +602,8 @@ function measure(view='side'){
     $(id).setAttribute('aria-pressed',view===v)
     action(id,()=>measure(v))
   }
-  const ticks=Array.from({length:27},(_,i)=>'<path stroke="#533917" d="M'+i*8+' 0v'+(i%2?7:14)+'"/>'+(i%2?'':'<text x="'+i*8+'" y="34">'+i/2+'</text>')).join('')
+  // Label every 2 cm so two-digit numbers stay apart; ticks still mark each 0.5 cm.
+  const ticks=Array.from({length:27},(_,i)=>'<path stroke="#533917" d="M'+i*8+' 0v'+(i%2?7:14)+'"/>'+(i%4?'':'<text x="'+i*8+'" y="34">'+i/2+'</text>')).join('')
   const vehicle=side?`
     <path fill="#dc5627" d="M60 140V89L112 85L148 56H204L240 85L320 94V140Z"/>
     <path fill="#244850" d="M130 85L153 63H172V85Z M180 63H201L228 85H180Z"/>
