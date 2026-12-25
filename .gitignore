@@ -29,3 +29,6 @@ replay_pid*
 
 # macOS metadata
 .DS_Store
+
+# Complete corresponding source for the web studio
+!topics/geometry/studio/source.zip

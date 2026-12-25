@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48" />
+<link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png" />
+<title>动态几何画板 · 儿童学习知识库</title>
+<link rel="stylesheet" href="style.css?v=20261225-4">
+<header>
+  <div class="topic-bar"><a class="back" href="../index.html">← 儿童学习知识库</a><span class="topic-label">数学探索 · 平面几何</span></div>
+  <div class="row"><h1>动态几何画板</h1>
+    <a class="studio-entry" href="./studio/index.html" target="_blank" rel="noopener">打开专业画板 ↗</a>
+  </div>
+</header>
+<main>
+  <div id="tools" role="group" aria-label="选择图形或几何关系"></div>
+  <div class="work">
+    <div class="controls">
+      <div class="group" role="group" aria-label="操作方式">
+        <button id="move" aria-pressed="true">拖动</button>
+        <button id="draw" aria-pressed="false">画图</button>
+      </div>
+      <label id="overlayOption"><input type="checkbox" id="overlay" autocomplete="off"> 叠加作图</label>
+    </div>
+    <svg id="board" viewBox="0 0 640 480" tabindex="0" aria-label="几何画板，用方向键移动十字光标，回车选点"></svg>
+    <div class="notes">
+    <section id="lesson" aria-label="动手试一试">
+      <strong id="question"></strong>
+      <p id="hint" role="status"></p>
+    </section>
+    <aside><h2>量一量</h2><small>每小格的边长是 1 格</small><div id="values"></div></aside>
+    </div>
+  </div>
+  <div class="row actions">
+    <div class="group"><button id="undo">撤销</button><button id="redo">重做</button><button id="reset">恢复示例</button><button id="clear">清空</button></div>
+    <div class="group"><button id="save">保存到本机</button><button id="load">读取存图</button><button id="export">导出 SVG</button></div>
+  </div>
+  <p id="notice" role="status"></p>
+  <details><summary>操作帮助与来源</summary>
+    <p>选一个图形，拖动实心点观察变化。点“画图”可以自己作图。切换图形会显示对应示例，点“撤销”可以找回上一张图。想在同一张图上画多种图形，先勾选“叠加作图”。“拖动”和“画图”之间切换会保留当前图形。保存只保留当前浏览器中的一份作品，再次保存会覆盖。SVG 是可以放大查看的图片。</p>
+    <p>专业画板会在新标签页打开，可画函数和立体图形。两边的作品分开保存。</p>
+    <p>键盘聚焦画板后，用方向键走一格，回车选点。移动时回车抓起附近的实心点，再按回车放下。按 Esc 取消。空心点由其他点决定。</p>
+    <p>功能参考 <a href="https://github.com/Allen-Lofy/GeoSketch">GeoSketch</a>（© 2026 Allen-Lofy，<a href="https://github.com/Allen-Lofy/GeoSketch/blob/main/LICENSE-ADDITIONAL.md">AGPL-3.0-only 与补充说明</a>）。本页的基础画板由儿童学习知识库独立实现，使用 MIT 许可。</p>
+  </details>
+</main>
+<script src="board.js?v=20261225-4"></script>
+</html>
