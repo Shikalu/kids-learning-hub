@@ -14,7 +14,7 @@ const parts=[
 const lessons=[
  ['谁在推着车轮转？','点一下「启动」，看看轮子。再把车壳藏起来，找一找是谁在带动后轮。'],
  ['零件藏在哪儿？','拖动滑杆拆开小车。关闭标注可看零件原来的位置。选中电机，再点「看电机里面」。'],
- ['谁转得更快？','两个齿轮的牙咬在一起，叫作啮合。沿着黑点数一数，小齿轮转几圈，大齿轮才转一圈？'],
+ ['谁转得更快？','齿轮的牙咬在一起，叫作啮合。白弧显示这一圈转过的距离。盯住深色齿上的白点，数数小齿轮转几圈，大齿轮才转一圈？'],
  ['电怎样变成转动？','从电池出发，经过开关和电机，再回到电池，这条完整的路叫闭合电路。接好线，合上开关，再去看电机里面。'],
  ['从不同方向能量出什么？','换个方向看小车。移动尺子，把 0 对准左边的虚线，再读右边的刻度。'],
  ['车轮怎么不转了？','先看电机上的小齿轮。它还在转吗？猜一猜问题出在哪儿，再试着修好它。'],
@@ -24,7 +24,7 @@ const steps=['把零件摆好，找到托住大家的底盘。','认出红色和
 const questions=[
   ['藏起车壳，找一找电池和电机。','电机和车轮隔着一段距离，谁把转动传过去？','打开「动力去哪儿？」，每次先猜下一个会亮出来的零件。'],
   ['找出四个轮子和两根车轴。','哪根车轴上有大齿轮？','把图合上，再从车底看一遍。还能找到它吗？'],
-  ['看黑点，找出转得快的齿轮。','小齿轮转一圈，为什么大齿轮只转了一部分？','换成 24 齿，转两圈。再换成 36 齿，转两圈。哪一次大齿轮转得更远？'],
+  ['看白点，找出转得快的齿轮。','小齿轮转一圈，为什么大齿轮只转了一部分？','换成 24 齿，转两圈。再换成 36 齿，转两圈。哪一次大齿轮转得更远？'],
   ['指出电池、开关和电机。','为什么开关合上了，拔掉导线还是不转？','试着换向。电池没动，电机两端的 A 和 B 有什么变化？'],
   ['找出尺子上的 0 和 1。','从刻度 2 量到 8，有多长？','量一量家里小车的轴距。和图里的车相差多少？'],
   ['找一找电机轴上的小齿轮。','轮子停了，小齿轮还转着，说明什么？','换一道挑战。说说你会先检查哪里，为什么？'],
@@ -354,20 +354,22 @@ function enter(i,teeth=36,initialView='symbol'){
       enter(2,teeth===36?24:36)
       for(let j=0;j<count;j++)$('addGear').onclick()
     })
-    action('tooth',()=>{
-      move(1/12);draw()
-    })
-    action('one',()=>{
+    function spinGear(turns,duration){
       const start=performance.now(),a=state.turn,b=state.roll
       $('one').disabled=$('tooth').disabled=$('detach').disabled=true
       function spin(t){
-        const p=reduced?1:Math.min(1,(t-start)/1300)
-        state.turn=a+p;state.roll=b+(state.broken?0:p*12/teeth);draw()
+        const p=reduced?1:Math.max(0,Math.min(1,(t-start)/duration))
+        const delta=turns*(turns===1?p:p*p*(3-2*p))
+        state.turn=a+delta
+        state.roll=b+(state.broken?0:delta*12/teeth)
+        draw()
         if(p<1)animation=requestAnimationFrame(spin)
         else $('one').disabled=$('tooth').disabled=$('detach').disabled=false
       }
       spin(start)
-    })
+    }
+    action('tooth',()=>spinGear(1/12,550))
+    action('one',()=>spinGear(1,1500))
     action('detach',()=>{
       state.broken=!state.broken
       $('detach').textContent=state.broken?'接回齿轮':'分开齿轮'

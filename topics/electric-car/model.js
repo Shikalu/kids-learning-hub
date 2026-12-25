@@ -11,13 +11,54 @@ function buildCar(host, pick, paintLabels) {
   }
   renderer.setPixelRatio(Math.min(devicePixelRatio,2))
   host.append(renderer.domElement)
-  scene.add(new T.HemisphereLight(0xfffbef,0xcad8df,.85))
-  const sun=new T.DirectionalLight(0xfff6df,.83)
-  sun.position.set(6,12,6)
+  // Local studio reflections: the white strips appear in polished parts,
+  // while rough surfaces see a blurred version of the same surroundings.
+  renderer.outputColorSpace=T.SRGBColorSpace
+  renderer.toneMapping=T.ACESFilmicToneMapping
+  renderer.toneMappingExposure=1.02
+  if(renderer.capabilities && (renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float'))){
+    const studio=new T.Scene()
+    studio.background=new T.Color(0x333e48)
+    const panel=new T.PlaneGeometry(1,1)
+    function softbox(x,y,z,w,h,tint,energy){
+      const material=new T.MeshBasicMaterial({color:tint})
+      material.color.multiplyScalar(energy)
+      const light=new T.Mesh(panel,material)
+      light.position.set(x,y,z)
+      light.scale.set(w,h,1)
+      light.lookAt(0,0,0)
+      studio.add(light)
+    }
+    softbox(0,-8,0,42,42,0xfff4db,.43)
+    softbox(-3,8,1,16,5,0xfff8eb,3.2)
+    softbox(4,3,8,16,1.6,0xe1f2ff,3.8)
+    softbox(-8,1,-3,3,12,0xe2eeff,4)
+    softbox(2,5,-8,12,3,0xffeed3,4.8)
+    softbox(8,1,0,2,9,0xfffbeb,2.2)
+    const generator=new T.PMREMGenerator(renderer)
+    scene.environment=generator.fromScene(studio,.025,.1,60).texture
+    generator.dispose()
+    panel.dispose()
+    studio.children.forEach(p=>p.material.dispose())
+  }
+  scene.add(new T.HemisphereLight(0xfff9ef,0xb7cedf,scene.environment ? .56 : 1.45))
+  const sun=new T.DirectionalLight(0xfff2db,2.12)
+  sun.position.set(9,17,8)
   scene.add(sun)
-  const rim=new T.DirectionalLight(0xffecd0,.38)
-  rim.position.set(-5,7,-7)
+  const rim=new T.DirectionalLight(0xd2e6ff,1.65)
+  rim.position.set(-10,6,-3)
   scene.add(rim)
+  if(renderer.shadowMap){
+    renderer.shadowMap.enabled=true
+    renderer.shadowMap.type=T.PCFSoftShadowMap
+    sun.castShadow=true
+    const size=host.clientWidth<600?512:1024
+    sun.shadow.mapSize.set(size,size)
+    Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:.5,far:45})
+    sun.shadow.camera.updateProjectionMatrix()
+    sun.shadow.bias=-.00025
+    sun.shadow.normalBias=.028
+  }
   const orange=0xe95727, ivory=0xffebbe, dark=0x253341, steel=0x9eafb0, glass=0x225260, gold=0xf3aa23
   const parts=[],wheels=[],wires=[],guides=[],charges=[]
   function group(parent,x=0,y=0,z=0){
@@ -33,11 +74,59 @@ function buildCar(host, pick, paintLabels) {
     line.computeLineDistances();scene.add(line);guides.push(line)
     return g
   }
+  const finishes=new Map()
+  function finish(color,metalness,roughness,coat=0){
+    finishes.set(color,{metalness,roughness,coat})
+  }
+  finish(orange,.22,.33,.64)
+  finish(ivory,.09,.32,.54)
+  finish(glass,.35,.15,.94)
+  finish(dark,.02,.68)
+  for(const c of [0x303e46,0x111e26,0x485461])finish(c,0,.84)
+  for(const c of [steel,0x607880,0x53666c,0x465c65,0x627883,0x62767f,0x65818a])finish(c,.88,.28)
+  for(const c of [gold,0xb66e0e,0xc17c11,0xd09132,0xd39343,0xa57537,0xca8d42])finish(c,.71,.31)
+  for(const c of [0xec7827,0xb54817,0xce5e22,0xd87730])finish(c,.86,.23)
+  for(const c of [0xc7442d,0x2865a0,0x399684,0x4781b5,0xd04b24])finish(c,.37,.34)
+  const paint=new Map([[orange,0xed4817],[steel,0xc6d0d6],[glass,0x143446],
+    [dark,0x212a32],[0x303e46,0x282f36],[0x485461,0x333b42],[0xb54817,0xdc672e],[0xec7827,0xfa8c46]])
+  // Materials are per mesh so fading one assembly never dims another.
+  function surface(color){
+    const {metalness,roughness,coat}=finishes.get(color)||{metalness:.08,roughness:.45}
+    const spec={color:paint.get(color)??color,metalness:scene.environment?metalness:metalness*.32,roughness}
+    return coat?new T.MeshPhysicalMaterial({...spec,clearcoat:coat,clearcoatRoughness:.24}):new T.MeshStandardMaterial(spec)
+  }
   function mesh(parent,geo,color,x,y,z){
-    const m=new T.Mesh(geo,new T.MeshPhongMaterial({color,shininess:color===glass?80:35,specular:color===steel?0x888888:color===dark?0x101920:0x353335}))
+    const m=new T.Mesh(geo,surface(color))
+    m.castShadow=m.receiveShadow=true
     m.position.set(x,y,z);parent.add(m);return m
   }
-  const box=(g,c,x,y,z,w,h,d)=>mesh(g,new T.BoxGeometry(w,h,d),c,x,y,z)
+  const boxes=new Map()
+  function rounded(w,h,d,r){
+    const key=[w,h,d,r].join(',')
+    if(boxes.has(key))return boxes.get(key)
+    const n=r?5:1, geo=new T.BoxGeometry(w,h,d,n,n,n)
+    if(r){
+      const half=new T.Vector3(w,h,d).multiplyScalar(.5)
+      const inner=half.clone().addScalar(-r), lo=inner.clone().negate()
+      const pos=geo.attributes.position, normal=geo.attributes.normal
+      const p=new T.Vector3(),q=new T.Vector3(),v=new T.Vector3()
+      for(let i=0;i<pos.count;i++){
+        p.fromBufferAttribute(pos,i)
+        for(const axis of ['x','y','z']){
+          const t=p[axis]/half[axis]
+          p[axis]=Math.sign(t)*(inner[axis]+r*(Math.abs(t)-.2)/.8)
+        }
+        q.copy(p).clamp(lo,inner)
+        v.subVectors(p,q).normalize()
+        q.addScaledVector(v,r)
+        pos.setXYZ(i,q.x,q.y,q.z)
+        normal.setXYZ(i,v.x,v.y,v.z)
+      }
+    }
+    boxes.set(key,geo)
+    return geo
+  }
+  const box=(g,c,x,y,z,w,h,d)=>mesh(g,rounded(w,h,d,Math.min(w,h,d)<.1?0:Math.min(.105,w*.24,h*.24,d*.24)),c,x,y,z)
   function disk(g,c,x,y,z,r,d){
     const m=mesh(g,new T.CylinderGeometry(r,r,d,48),c,x,y,z)
     m.rotation.x=Math.PI/2;return m
@@ -50,12 +139,25 @@ function buildCar(host, pick, paintLabels) {
     return mesh(g,new T.ExtrudeGeometry(path,{depth:d,bevelSize:bevel,bevelThickness:bevel,bevelSegments:3}),c,0,0,z-d/2)
   }
   const shell=part(0,0,1.05,0,[0,8,0],0)
-  const body=[[-7.85,0],[7.85,0],[7.85,.85],[7.3,1.35],[3,1.65],[.8,3.45],[-3,3.45],[-5.3,1.68],[-7.85,1.5]]
-  profile(shell,orange,body,0,5.86,.13)
+  // Both the opening and its raised lip follow the axle, in shell coordinates.
+  const axleX=[-5.5,5.5], axleY=-shell.position.y
+  function wheelArc(x,r,bottom){
+    const a=Math.asin((bottom-axleY)/r)
+    return Array.from({length:41},(_,i)=>{
+      const angle=Math.PI-a-(Math.PI-2*a)*i/40
+      return [x+r*Math.cos(angle),axleY+r*Math.sin(angle)]
+    })
+  }
+  const body=[[-7.85,0],...axleX.flatMap(x=>wheelArc(x,2.26,0)),[7.85,0],[7.85,.85],[7.3,1.35],[3,1.65],[.8,3.45],[-3,3.45],[-5.3,1.68],[-7.85,1.5]]
+  const skin=profile(shell,orange,body,0,5.86,.13)
   for(const s of [-1,1]){
     profile(shell,glass,[[-4.68,1.8],[-2.93,3.19],[-1.77,3.19],[-1.77,1.8]],s*3.07,.035)
     profile(shell,glass,[[-1.41,1.8],[-1.41,3.19],[.69,3.19],[2.39,1.8]],s*3.07,.035)
-    box(shell,ivory,0,.4,s*3.08,15.65,.26,.06)
+    // Stop the belt line at each arch, including the two short bumper ends.
+    const gap=Math.sqrt(2.39**2-(.27-axleY)**2)
+    for(const [a,b] of [[-7.825,-5.5-gap],[-5.5+gap,5.5-gap],[5.5+gap,7.825]]){
+      box(shell,ivory,(a+b)/2,.4,s*3.08,b-a,.26,.06)
+    }
     box(shell,dark,-.93,1.42,s*3.1,.69,.12,.08)
     box(shell,orange,2.18,1.89,s*3.29,.55,.3,.51)
     box(shell,ivory,7.99,.87,s*2.03,.12,.61,1.24)
@@ -80,10 +182,9 @@ function buildCar(host, pick, paintLabels) {
   for(const s of [-1,1]){
     box(shell,dark,7.985,.87,s*2.03,.08,.76,1.42)
     for(let i=-1;i<=1;i++)box(shell,0xfffcda,8.06,.88,2.03*s+i*.34,.05,.47,.24)
-    for(const x of [-5.5,5.5]){
-      const arch=mesh(shell,new T.TorusGeometry(2.14,.09,8,38,2.12),0xa73720,0,0,0)
-      arch.rotation.z=.51
-      arch.position.set(x,-1.05,3.12*s)
+    for(const x of axleX){
+      const lip=[...wheelArc(x,2.36,-.09),...wheelArc(x,2.17,-.09).reverse()]
+      profile(shell,0xa73720,lip,3.04*s,.18,.025)
     }
     for(const x of [-1.63,2.58])box(shell,0xa03c24,x,1.09,3.08*s,.032,1.12,.035)
     box(shell,0x142b33,-1.22,1.72,s*3.1,7.14,.09,.08)
@@ -91,13 +192,40 @@ function buildCar(host, pick, paintLabels) {
     box(shell,0x4b8290,-1.54,2.98,s*3.14,1.92,.055,.02)
     box(shell,0x20333a,-7.02,2.33,3.09*s,1.16,.42,.12)
   }
+  // Recessed grille, side markers and bright trim around the lamp lenses.
+  for(const side of [-1,1]){
+    for(const y of [.54,1.2])box(shell,steel,8.05,y,side*2.03,.046,.042,1.3)
+    box(shell,0xfba329,7.56,.84,3.086*side,.32,.14,.06)
+    box(shell,steel,-.93,1.44,3.15*side,.54,.07,.03)
+    box(shell,0x981e12,-8.06,.83,side*2,.07,.43,1.22)
+    box(shell,ivory,-8.11,.85,side*2,.03,.07,.98)
+  }
   for(const y of [.19,.32,.45])box(shell,0x65818a,8.095,y,0,.06,.037,2.82)
   panel(0x467a82,1.25,3.34,1.42,3.20,0,5.48)
   panel(0x467a82,1.53,3.11,1.59,3.06,0,5.48)
+  // X-ray mode uses unlit tints. Clearcoat highlights would otherwise
+  // obscure the mechanism even at low opacity.
+  const shellPaint=new Map()
+  shell.traverse(m=>{
+    if(!m.isMesh)return
+    const tint=new T.MeshBasicMaterial({color:m.material.color,transparent:true,
+      depthWrite:false,opacity:m===skin ? .14 : .09,toneMapped:false})
+    shellPaint.set(m,{solid:m.material,tint})
+  })
+  function setOpacity(material,opacity){
+    const transparent=opacity<1
+    if(material.transparent!==transparent){
+      material.transparent=transparent
+      material.depthWrite=!transparent
+      // Three.js compiles opaque materials with a forced alpha of one.
+      material.needsUpdate=true
+    }
+    material.opacity=opacity
+  }
   const base=part(1,0,.61,0,[0,0,0],5)
   box(base,0x286357,2.51,0,-.44,10.12,.35,4.93)
   box(base,0x286357,-6.17,0,-.49,2.72,.35,4.8)
-  for(const x of [-5.5,5.5]){
+  for(const x of axleX){
     for(const side of [-1,1]){
       const z=1.7*side
       disk(base,steel,x,-.61,z,.35,.67)
@@ -115,27 +243,45 @@ function buildCar(host, pick, paintLabels) {
       box(base,0x32685d,x,-.49,1.7*s,.6,.92,.52)
       const wheel=part(2,x,0,4*s,[Math.sign(x)*6.8+s*2.8,-1.3-s*1.85,s*3.2],1)
       wheels.push(wheel)
-      disk(wheel,dark,0,0,0,1.94,1.62)
-      for(let i=0;i<36;i++){
-        const a=i*Math.PI/18
-        box(wheel,0x303e46,1.95*Math.cos(a),1.95*Math.sin(a),0,.1,.21,1.54).rotation.z=a
+      // Rounded rubber shoulders and two staggered rows of tread. Batch
+      // the blocks so a rotating tyre still takes only one tread draw call.
+      const section=[[1.28,-.79],[1.67,-.815],[1.78,-.795],[1.87,-.73],[1.925,-.61],
+        [1.95,-.4],[1.95,.4],[1.925,.61],[1.87,.73],[1.78,.795],[1.67,.815],[1.28,.79]]
+      mesh(wheel,new T.LatheGeometry(section.map(p=>new T.Vector2(...p)),64),dark,0,0,0).rotation.x=Math.PI/2
+      const tread=new T.InstancedMesh(rounded(.086,.199,.677,.024),surface(0x303e46),80)
+      const block=new T.Object3D()
+      for(let i=0;i<80;i++){
+        const side=i%2?1:-1,a=(Math.floor(i/2)+side*.1)*Math.PI/20
+        block.position.set(1.957*Math.cos(a),1.957*Math.sin(a),side*.368)
+        block.rotation.set(.22*side,0,a,'ZXY')
+        block.updateMatrix()
+        tread.setMatrixAt(i,block.matrix)
       }
+      tread.receiveShadow=true
+      wheel.add(tread)
       for(const side of [-1,1]){
         disk(wheel,0x111e26,0,0,.81*side,1.53,.08)
-        ring(wheel,0x485461,0,0,.8*side,1.71,.065)
+        ring(wheel,0x485461,0,0,.804*side,1.71,.028)
+        ring(wheel,0x485461,0,0,.808*side,1.61,.015)
+        ring(wheel,steel,0,0,.91*side,1.19,.031)
+        ring(wheel,steel,0,0,.992*side,.595,.038)
         ring(wheel,steel,0,0,.87*side,1.3,.061)
         disk(wheel,ivory,0,0,.86*side,1.26,.08)
         disk(wheel,orange,0,0,.94*side,.59,.15)
         disk(wheel,steel,0,0,1.04*side,.28,.13)
         for(let i=0;i<6;i++){
           const a=i*Math.PI/3
-          disk(wheel,dark,.91*Math.cos(a),.91*Math.sin(a),.91*side,.20,.08)
-          disk(wheel,ivory,.43*Math.cos(a),.43*Math.sin(a),1.02*side,.066,.081)
+          disk(wheel,dark,.91*Math.cos(a),.91*Math.sin(a),.91*side,.20,.036)
+          ring(wheel,steel,.91*Math.cos(a),.91*Math.sin(a),.921*side,.203,.019)
+          disk(wheel,steel,.43*Math.cos(a),.43*Math.sin(a),1.02*side,.066,.081)
         }
         box(wheel,gold,0,1.5,.88*side,.14,.25,.04)
       }
     }
   }
+  const gearMarks=[]
+  const ink=new T.MeshBasicMaterial({color:0x102d42,toneMapped:false})
+  const cream=new T.MeshBasicMaterial({color:0xfff9de,toneMapped:false})
   function gear(n,x,color){
     const g=part(4,x,0,2.62,[0,-3.4,.5],2)
     const pts=[],r=n*.0375
@@ -154,10 +300,35 @@ function buildCar(host, pick, paintLabels) {
       }
     }
     mesh(g,new T.ExtrudeGeometry(shape,{depth:.34,bevelThickness:.012,bevelSize:.009,bevelSegments:2}),color,0,0,-.17)
+    // Mark a single tooth on both faces. Use the tooth's own outline so
+    // the marker never crosses the gap into the neighbouring gear.
+    const index=Math.round(n/4), start=index*2*Math.PI/n
+    const marks=group(g)
+    marks.rotation.z=start-Math.PI/2
+    const width=Math.min(.112,r*.137)
+    const tip=pts.slice(index*5+1,index*5+5).map(([x,y])=>
+      new T.Vector2(x,y).rotateAround(new T.Vector2(),Math.PI/2-start))
+    const pointer=new T.ShapeGeometry(new T.Shape([
+      new T.Vector2(width,r*.29),new T.Vector2(width,r*.77),
+      ...tip,new T.Vector2(-width,r*.77),new T.Vector2(-width,r*.29)
+    ]))
+    const trail=new T.RingGeometry(r*.735,r*.81,360)
+    const sweep=group(marks)
     for(const side of [-1,1]){
       if(n>12)ring(g,0xc17c11,0,0,.18*side,r*.78,.021)
-      disk(g,dark,0,r*.62,.19*side,Math.max(.056,r*.09),.035)
+      function decal(parent,geometry,material,z){
+        const face=new T.Mesh(geometry,material)
+        face.position.z=z*side
+        if(side<0)face.rotation.y=Math.PI
+        parent.add(face)
+        return face
+      }
+      const arc=decal(sweep,trail,cream,.204)
+      if(side<0){arc.rotation.y=0;arc.scale.z=-1}
+      decal(marks,pointer,ink,.212)
+      decal(marks,new T.CircleGeometry(width*.66,32),cream,.215).position.y=r*.69
     }
+    gearMarks.push({g,marks,sweep,trail})
     disk(g,n>12?0xb66e0e:dark,0,0,0,r*.31,.41)
     disk(g,steel,0,0,0,n>12?.19:.113,.49)
     box(g,dark,0,0,.247,n>12?.25:.15,.035,.02)
@@ -232,6 +403,11 @@ function buildCar(host, pick, paintLabels) {
   sleeve.rotation.x=Math.PI/2
   sleeve.material.side=T.DoubleSide
   for(const z of [-2.3,2.3])ring(housing,0x607880,0,0,z,1.7,.062)
+  for(const z of [-2.08,2.08])ring(housing,steel,0,0,z,1.694,.029)
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI/6
+    box(housing,dark,1.70*Math.cos(a),1.70*Math.sin(a),-1.62,.024,.13,.53).rotation.z=a
+  }
   const armature=component('转子',0,0,.32,0,0,.5)
   const spindle=component('输出轴',0,0,0,0,0,4.6)
   disk(spindle,steel,0,0,.55,.135,5.7)
@@ -250,7 +426,7 @@ function buildCar(host, pick, paintLabels) {
     const x=.91+i*.023,z=1.16+i*.03
     const path=new T.CatmullRomCurve3([[-x,0,z-.16],[-x,0,-z+.16],[-x+.16,0,-z],[x-.16,0,-z],
       [x,0,-z+.16],[x,0,z-.16],[x-.16,0,z],[-x+.16,0,z]].map(v=>new T.Vector3(...v)),true,'catmullrom',.12)
-    const loop=mesh(armature,new T.TubeGeometry(path,96,.067,8,true),i%2?0xec7827:0xb54817,0,(i-3.5)*.115,0)
+    const loop=mesh(armature,new T.TubeGeometry(path,96,.057,14,true),i%2?0xec7827:0xb54817,0,(i-3.5)*.115,0)
     windings.push(loop)
   }
   const comm=component('换向器',0,0,-1.56,0,0,-.56)
@@ -262,7 +438,7 @@ function buildCar(host, pick, paintLabels) {
     arc.absarc(0,0,1.64,start,start+1.6,false)
     arc.absarc(0,0,1.32,start+1.6,start,true)
     arc.closePath()
-    mesh(mag,new T.ExtrudeGeometry(arc,{depth:2.86,bevelEnabled:false}),sign>0?0xc7442d:0x2865a0,0,0,-1.43)
+    mesh(mag,new T.ExtrudeGeometry(arc,{depth:2.82,bevelThickness:.02,bevelSize:.022,bevelSegments:3}),sign>0?0xc7442d:0x2865a0,0,0,-1.41)
     const shoe=mesh(comm,new T.CylinderGeometry(.42,.42,.72,32,1,false,sign>0?.07:Math.PI+.07,Math.PI-.14),0xd87730,0,0,0)
     shoe.rotation.x=Math.PI/2
     const brush=component('电刷和接线端',sign*.72,0,-1.56,sign*.42,0,-1.7)
@@ -277,6 +453,14 @@ function buildCar(host, pick, paintLabels) {
   ctx.fillStyle=gradient;ctx.fillRect(0,0,128,128)
   const shadow=new T.Mesh(new T.PlaneGeometry(25,15),new T.MeshBasicMaterial({map:new T.CanvasTexture(shadowCanvas),transparent:true,depthWrite:false}))
   shadow.rotation.x=-Math.PI/2;shadow.position.y=-2.04;scene.add(shadow)
+  const contacts=wheels.map(wheel=>{
+    const patch=new T.Mesh(new T.PlaneGeometry(3.55,2.86),shadow.material.clone())
+    patch.material.opacity=1.35
+    patch.position.set(wheel.position.x,-2.025,wheel.position.z)
+    patch.rotation.x=-Math.PI/2
+    scene.add(patch)
+    return patch
+  })
   let yaw=0,pitch=0,diagonal=true,zoom=1,drag,state
   // Cache local bounds. Rotating wheels and gears keep their circular extents.
   for(const p of parts){
@@ -370,9 +554,8 @@ function buildCar(host, pick, paintLabels) {
         p.position.copy(start).addScaledVector(delta,s.openMotor?1:0)
         if(p===housing)p.traverse(m=>{
           if(!m.material)return
-          m.material.transparent=!s.openMotor
-          m.material.opacity=s.openMotor?1:.1
-          m.material.depthWrite=!!s.openMotor
+          m.castShadow=!!s.openMotor
+          setOpacity(m.material,s.openMotor ? 1 : .1)
         })
         guides[i].visible=false
         return
@@ -409,11 +592,17 @@ function buildCar(host, pick, paintLabels) {
       const inPath=s.path===1&&[6,7,8,5].includes(id)||s.path===4&&[3,4].includes(id)||s.path===5&&[3,2].includes(id)
       p.userData.inPath=inPath
       const fade=(id===0&&cover===1)||(focus>=0&&id!==focus&&!inPath)
-      if(p.userData.faded===fade)return
-      p.userData.faded=fade
+      const opacity=fade ? (focus<0 ? .14 : .045) : 1
+      if(p.userData.opacity===opacity)return
+      p.userData.opacity=opacity
       p.traverse(m=>{
         if(!m.material)return
-        m.material.transparent=fade;m.material.opacity=fade?(focus<0?.12:.045):1;m.material.depthWrite=!fade
+        m.castShadow=!fade && !m.isInstancedMesh
+        if(p===shell){
+          const {solid,tint}=shellPaint.get(m)
+          m.material=fade?tint:solid
+          tint.opacity=m===skin ? opacity : opacity*.65
+        }else setOpacity(m.material,opacity)
       })
     })
     const angle=turn*2*Math.PI
@@ -448,8 +637,20 @@ function buildCar(host, pick, paintLabels) {
     idlers[0].rotation.z=(s.idlers%2?-1:1)*output*s.teeth/18+Math.PI/18
     idlers[1].rotation.z=-output*s.teeth/18
     medium.rotation.z=large.rotation.z=(s.idlers%2?1:-1)*output
+    for(const {g,marks,sweep,trail} of gearMarks){
+      marks.visible=gearView
+      if(!gearView||!g.visible)continue
+      // Remove the initial meshing offset. The arc runs back to the
+      // stationary starting point, even when dragged in reverse.
+      const phase=g===idlers[0] ? Math.PI/18 : g===small && !(s.idlers%2) ? Math.PI/12 : 0
+      const degrees=Math.round((g.rotation.z-phase)*180/Math.PI)%360
+      sweep.rotation.z=Math.PI/2-Math.max(0,degrees)*Math.PI/180
+      trail.setDrawRange(0,Math.abs(degrees)*6)
+    }
     for(const p of [...wheels,...axles])p.rotation.z=large.rotation.z
     shadow.visible=!s.motorView&&focus<0&&!gearView&&(diagonal||pitch>0)&&!split
+    for(const contact of contacts)contact.visible=shadow.visible
+    sun.castShadow=!split && !gearView && !s.openMotor && focus<0
     fit(width,height,focus,gearView)
     renderer.render(scene,camera)
     projectLabels(width,height)

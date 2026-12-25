@@ -46,6 +46,20 @@ run('enter(2)');click('one');assert.equal(run('state.turn'),1)
 console.log('reduced motion passed')
  process.exit(0)
 }
+run('enter(0)')
+{
+ const shell=scene.children.find(p=>p.userData.id===0)
+ const paint=shell.children.map(m=>m.material)
+ click('cover')
+ assert(shell.visible && shell.children.every(m=>m.material.transparent && !m.material.depthWrite && m.material.opacity<.2 && !m.castShadow))
+ click('cover')
+ assert(shell.children.every((m,i)=>m.material===paint[i] && m.material.depthWrite))
+ // Side-on rays must pass through each wheel opening but hit the sill between them.
+ for(const x of [-5.5,0,5.5]){
+  const ray=new THREE.Raycaster(new THREE.Vector3(x,1.45,10),new THREE.Vector3(0,0,-1))
+  assert.equal(ray.intersectObject(shell,true).length>0,x===0)
+ }
+}
 for(size of [[815,440],[340,320],[460,390],[1280,675],[740,245],[390,680]]){
  for(const page of [0,1,2,5]){
  run('enter('+page+')')
@@ -137,7 +151,17 @@ for(const teeth of [24,36]){
    assert.equal(gears.length,n+2)
    let initial=gears.map(p=>p.rotation.z)
    click('tooth')
+   frame(275)
+   assert(Math.abs(run('state.roll')-.5/teeth)<1e-8)
+   assert(ids.tooth.disabled)
+   frame(550)
+   assert(!ids.tooth.disabled)
    gears.forEach((g,i)=>{
+     g.traverse(m=>{
+       if(m.geometry?.type==='RingGeometry'){
+         assert.equal(m.geometry.drawRange.count,6*Math.round(360*.0375/g.userData.radius))
+       }
+     })
      if(i){
        const prev=gears[i-1]
        assert(Math.abs(g.position.x-prev.position.x-g.userData.radius-prev.userData.radius)<1e-8)
