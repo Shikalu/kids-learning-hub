@@ -163,7 +163,7 @@ main { padding: 34px 24px 16px; }
 /* 筹备中专题：小卡片，不可点 */
 .upcoming {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   margin: 0;
   padding: 0;
@@ -238,12 +238,25 @@ main { padding: 34px 24px 16px; }
   .feature, .feature-cover img { transition: none; }
   .feature:hover, .feature:hover .feature-cover img { transform: none; }
 }
+.directory-link{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:7px 16px;border-radius:10px;background:var(--science);color:white;font-weight:700;text-decoration:none}
+.directory-link:hover{text-decoration:underline}
+.directory-link:focus-visible{outline:3px solid var(--xiyouji);outline-offset:4px}
+.directory-link svg{width:24px;height:24px}
+.home-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.home-heading h1{margin:0}
+@media(max-width:600px){.home-heading h1{font-size:30px}.directory-link{font-size:15px;padding:6px 10px;gap:6px}}
 </style>
 </head>
 <body>
 <header class="site-header">
   <div class="header-inner">
-    <h1>儿童学习知识库</h1>
+    <div class="home-heading">
+      <h1>儿童学习知识库</h1>
+      <a class="directory-link" href="./explore/index.html">
+        <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="14"/><path d="M22 9l-3 10-10 4 4-11zM13 12l6 7"/></svg>
+        站外探索 <span aria-hidden="true">→</span>
+      </a>
+    </div>
     <p class="subtitle">每个专题都从一个问题开始。读到哪里有疑问，就来这里找一找答案。</p>
     <ol class="steps" aria-label="怎么学">
       <li>读问题，先猜一猜</li>
@@ -287,6 +300,19 @@ main { padding: 34px 24px 16px; }
         <span class="cta">开始探索 <span aria-hidden="true">→</span></span>
       </div>
     </a>
+    <a class="feature t-math" href="./geometry/index.html">
+      <div class="feature-cover">
+        <img src="./assets/home/geometry.svg" width="960" height="600" alt="方格纸上的三角形和圆，虚线从顶点 C 垂直落到底边 AB 上" />
+      </div>
+      <div class="feature-body">
+        <span class="topic-label">数学探索 · 平面几何</span>
+        <h3>动态几何画板</h3>
+        <p class="question">三角形变了样，面积也一定会变吗？</p>
+        <p class="description">拖动顶点，数数方格。自己画圆、量角、找中点，还可以用专业画板探索函数和立体图形。</p>
+        <ul class="facts"><li>动手实验</li><li>动态测量</li><li>专业画板</li></ul>
+        <span class="cta">开始探索 <span aria-hidden="true">→</span></span>
+      </div>
+    </a>
   </section>
 
   <section class="section" aria-labelledby="soon-title">
@@ -295,22 +321,6 @@ main { padding: 34px 24px 16px; }
       <p>这些专题还在准备，暂时不能打开。</p>
     </div>
     <ul class="upcoming">
-      <li class="soon t-math">
-        <div class="soon-top">
-          <div class="soon-icon" aria-hidden="true">
-            <svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
-              <path d="M24 24V7a17 17 0 0 1 17 17Z" fill="currentColor" fill-opacity=".4" />
-              <circle cx="24" cy="24" r="17" />
-              <path d="M24 7v34M7 24h34" />
-            </svg>
-          </div>
-          <h3>数学探索</h3>
-        </div>
-        <p class="question">分蛋糕时，怎样才算分得一样多？</p>
-        <p class="description">从生活问题出发，练习数学思维、计算与几何。</p>
-        <div class="soon-status">筹备中</div>
-      </li>
-
       <li class="soon t-english">
         <div class="soon-top">
           <div class="soon-icon" aria-hidden="true">

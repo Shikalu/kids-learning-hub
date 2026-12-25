@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>站外探索 · 儿童学习知识库</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="sites.js"></script>
+<script defer src="directory.js"></script>
+</head>
+<body>
+<header>
+  <div class="topic-bar"><a class="back" href="../index.html">← 儿童学习知识库</a><span class="topic-label">拓展学习 · 网站导航</span></div>
+  <div class="heading">
+    <div><h1>站外探索</h1><p>挑一个问题，去别的网站找答案。链接会在新标签页打开。</p></div>
+    <label>查找网站<input id="query" type="search" placeholder="试试「星空」「电路」「书法」" autocomplete="off"></label>
+  </div>
+  <div id="filters" role="group" aria-label="选择分类"></div>
+</header>
+<main>
+  <div class="summary"><span id="count" role="status"></span><button id="reset" hidden>清除筛选</button></div>
+  <noscript>请开启 JavaScript 查看网站目录。</noscript>
+  <div id="catalog"></div>
+  <details id="pending" hidden><summary></summary><ul></ul></details>
+</main>
+<footer>给家长　站外内容可能变化。遇到登录、付费或请求位置时，请陪孩子一起判断。AI 生成的解释和地图可以和书本对照着看。</footer>
+</body>
+</html>
